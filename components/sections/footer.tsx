@@ -7,7 +7,7 @@ const legal = [
   { href: "/agb", label: "AGB" },
 ];
 
-const buildHash = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? "local";
+const buildHash = process.env.NEXT_PUBLIC_BUILD_SHA?.slice(0, 7) ?? "local";
 
 export function Footer() {
   return (

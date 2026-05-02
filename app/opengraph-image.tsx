@@ -1,6 +1,8 @@
 import { ImageResponse } from "next/og";
 
-export const runtime = "edge";
+// Node-Runtime für Cloud Run (Firebase App Hosting). Edge-Runtime würde dort
+// zwar funktionieren, Node ist aber der robustere Default für Self-Hosting.
+export const runtime = "nodejs";
 export const alt = "GetAccess — Tinder für Geschäfts-Opportunities aus deinem Netzwerk.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";

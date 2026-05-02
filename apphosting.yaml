@@ -1,0 +1,19 @@
+# Firebase App Hosting config — flat Next.js project (kein Monorepo).
+# rootDirectory wird in der Firebase-Console gesetzt (nicht hier!).
+# Keine scripts.* — sonst deaktiviert sich der `firebasenextjs`-Buildpack.
+
+runConfig:
+  minInstances: 0
+  maxInstances: 4
+  cpu: 1
+  memoryMiB: 1024
+  concurrency: 80
+
+# Public env-Vars werden ins Build eingebacken (NEXT_PUBLIC_*).
+# Secrets gehören NICHT hier rein — über Firebase-Secrets verwalten.
+env:
+  - variable: NEXT_PUBLIC_SITE_URL
+    value: https://getaccess.app # TODO: vor Launch finale Domain setzen
+    availability:
+      - BUILD
+      - RUNTIME

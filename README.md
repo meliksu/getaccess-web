@@ -4,8 +4,8 @@ Marketing-Landingpage für die GetAccess-App (Cross-Platform-App für Netzwerk-
 Aktivierung & Deal-Flow). Dunkles Premium-Design mit Cyan-Akzent (#00E0D1),
 verkaufspsychologisch gebaut nach **PAS + Cialdini**.
 
-> **Live-URL:** _wird beim ersten Vercel-Deploy gesetzt_
-> **App-Repo:** [`meliksu/getaccess`](https://github.com/meliksu/getaccess)
+> **Live-URL:** _wird beim ersten Firebase-App-Hosting-Rollout gesetzt_
+> **App-Repo:** [`meliksu/getaccess`](https://github.com/meliksu/getaccess) (gleiche Firebase-Org)
 
 ---
 
@@ -20,7 +20,7 @@ verkaufspsychologisch gebaut nach **PAS + Cialdini**.
 | UI-Primitives  | shadcn/ui-Pattern (Radix Slot/Tabs/Accordion lokal) |
 | Icons          | `lucide-react`                                      |
 | Schrift        | Inter (variable, via `next/font/google`)            |
-| Hosting-Target | **Vercel**                                          |
+| Hosting-Target | **Firebase App Hosting** (Cloud Run, `europe-west4`) |
 
 Nicht über CLI installiert — Primitives liegen direkt unter [`components/ui/`](components/ui/),
 weil die Page nur Button, Card, Tabs, Accordion und einen Sparkle-Button braucht.
@@ -86,28 +86,51 @@ pnpm lint         # eslint
 
 ---
 
-## Deploy auf Vercel
+## Deploy auf Firebase App Hosting
 
-### Option A — über die Web-UI
+Flat Next.js-Projekt → der `firebasenextjs`-Buildpack erkennt Stack und Build
+automatisch. Konfig liegt in [`apphosting.yaml`](apphosting.yaml).
 
-1. [vercel.com/new](https://vercel.com/new) → Repo importieren
-2. Framework wird automatisch erkannt (Next.js)
-3. Keine Environment-Variablen nötig (statisch)
-4. Production-Branch: `main`
+### Erstmaliges Setup
 
-### Option B — via CLI
+1. **Firebase Console** → Build → App Hosting → "Create backend"
+2. **Repository verbinden:** `meliksu/getaccess-web` · Branch `main`
+3. **Region:** `europe-west4` (passt zur Mobile-App-Firebase europe-west)
+4. **Root directory:** _leer lassen_ (Flat-Projekt, kein Monorepo)
+5. **Service Account:** Default akzeptieren
+
+Nach dem ersten Push auf `main` startet Cloud Build automatisch. Live-URL
+erscheint danach in der Console (`<backend-id>--<project-id>.web.app`).
+
+### Custom Domain
+
+Console → App Hosting → Domains → "Add custom domain" → DNS-Records bei deinem
+Registrar setzen (TXT für Verifizierung, A/AAAA für Routing). Anschließend
+[`lib/links.ts`](lib/links.ts) und [`apphosting.yaml`](apphosting.yaml)
+`NEXT_PUBLIC_SITE_URL` auf die finale Domain setzen.
+
+### Environment-Variablen
+
+Public-Vars in [`apphosting.yaml`](apphosting.yaml) unter `env:` hinzufügen
+(BUILD + RUNTIME). Secrets niemals dort committen — über
+`firebase apphosting:secrets:set` verwalten.
+
+### Local Test des Production-Containers
 
 ```bash
-pnpm dlx vercel@latest          # Login
-pnpm dlx vercel@latest --prod   # Deploy
+pnpm build
+PORT=8080 node .next/standalone/server.js
+curl http://localhost:8080
 ```
 
 ### Domain & SEO
 
 - `app/sitemap.ts` und `app/robots.ts` werden automatisch generiert
-- `app/opengraph-image.tsx` rendert das 1200×630 OG-Image dynamisch (Edge)
+- `app/opengraph-image.tsx` rendert das 1200×630 OG-Image dynamisch (Node-Runtime)
 - JSON-LD `SoftwareApplication` ist im Root-Layout eingebettet
 - `metadataBase` zieht aus `lib/links.ts:SITE_URL` — vor Launch setzen
+- Build-SHA wird über `next.config.ts` aus `git rev-parse` injiziert (Cloud
+  Build hat git verfügbar) → erscheint im Footer
 
 ---
 
@@ -115,7 +138,7 @@ pnpm dlx vercel@latest --prod   # Deploy
 
 | Ziel               | Aktueller Stand                                |
 |--------------------|------------------------------------------------|
-| Lighthouse Perf    | ≥ 95 (Production-Build, Tested via Vercel CI)  |
+| Lighthouse Perf    | ≥ 95 (Production-Build auf Cloud Run)          |
 | LCP                | < 2.0 s (Hero ist statisch + Inter via `next/font`) |
 | Bundle             | Keine Stockfotos, alle Visuals SVG/CSS         |
 | `prefers-reduced-motion` | Respektiert in jeder Animation (`useReducedMotion`) |
@@ -135,9 +158,10 @@ app/
   globals.css                              # Tailwind v4 Tokens + Utilities
   layout.tsx                               # Metadata, Font, JSON-LD, Skip-Link
   page.tsx                                 # Komposition der 8 Sektionen
-  opengraph-image.tsx                      # Edge-rendered OG (1200×630)
-  icon.tsx                                 # Edge-rendered Favicon
+  opengraph-image.tsx                      # Node-rendered OG (1200×630)
+  icon.tsx                                 # Node-rendered Favicon
   sitemap.ts · robots.ts                   # Native Next.js APIs
+apphosting.yaml                            # Firebase App Hosting Konfig
 components/
   ui/{button,card,accordion,tabs,sparkle-button}.tsx
   sections/{hero,pain,bento,steps,proof,faq,final-cta,footer}.tsx

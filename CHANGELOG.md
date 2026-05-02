@@ -27,11 +27,22 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - Final-CTA mit Reziprozitäts-Hook (30 Tage Pro via Affiliate-Code)
 - Footer mit Build-Hash + Legal-Links + Social
 - Legal-Stubs: `/impressum`, `/datenschutz`, `/agb` (mit `noindex`)
-- SEO: Metadata-API, dynamisches `opengraph-image` (Edge), `sitemap.ts`,
+- SEO: Metadata-API, dynamisches `opengraph-image` (Node-Runtime), `sitemap.ts`,
   `robots.ts`, JSON-LD `SoftwareApplication`
-- Edge-rendered Favicon (`app/icon.tsx`)
+- Node-rendered Favicon (`app/icon.tsx`)
+- Firebase App Hosting Konfig (`apphosting.yaml`, Region europe-west4)
+- `output: "standalone"` + `engines.node: 20` für Cloud-Run-Deployment
+- Build-time Git-SHA-Injektion via `next.config.ts` (`NEXT_PUBLIC_BUILD_SHA`)
 - A11y: Skip-Link, `prefers-reduced-motion`-Handling in jeder Animation,
   Tastatur-Navigation für Tabs/Accordion/Carousel
+
+### Changed
+- Hosting-Target: **Vercel → Firebase App Hosting** (Cloud Run, europe-west4).
+  Mobile-App liegt schon auf Firebase europe-west, Web bleibt in derselben
+  Region. OG-Image + Favicon von `runtime: "edge"` auf `runtime: "nodejs"`
+  umgestellt — robuster für Self-Hosting auf Cloud Run.
+- Footer-Build-Hash zieht jetzt aus `NEXT_PUBLIC_BUILD_SHA` (plattform-
+  unabhängig) statt `VERCEL_GIT_COMMIT_SHA`.
 
 ### Notes
 - 21st.dev-Komponenten lokal mit `motion` nachgebaut (siehe README), da
@@ -39,3 +50,6 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   geraten werden sollten.
 - Alle `lib/links.ts`-Konstanten sind mit `TODO`-Kommentaren versehen und
   müssen vor dem ersten Production-Deploy ersetzt werden.
+- Firebase-Backend muss einmalig in der Console erstellt werden (siehe
+  README → Deploy-Sektion). Danach pusht jeder Commit auf `main`
+  automatisch via Cloud Build.
