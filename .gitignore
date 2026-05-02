@@ -39,6 +39,12 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# local QA artifacts
+/.playwright-mcp
+/getaccess-*.png
+/playwright-report
+/test-results
+
 # editor
 .vscode/*
 !.vscode/extensions.json
